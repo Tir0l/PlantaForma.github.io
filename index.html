@@ -104,13 +104,24 @@
       padding: 0;
       list-style: none;
     }
-    .product-list li { padding-block: .75rem; border-top: 1px solid var(--line); }
+    .product-list li { min-width: 0; }
+    .product-list .product-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      margin-bottom: .75rem;
+    }
+    .product-list .bonsai-product-photo { object-fit: contain; }
+
     .product-list h3 { font-size: 1rem; color: var(--ink); }
     .product-list p { font-size: .9375rem; }
     .product-links { display: flex; flex-wrap: wrap; gap: .5rem; }
     .links { border-top: 1px solid var(--line); }
     @media (max-width: 40rem) {
-      .product-list { grid-template-columns: 1fr; gap: 0; }
+      .product-list { grid-template-columns: 1fr; gap: 1.4rem; }
+      .product-list .product-photo { max-height: 14rem; }
       .link-list li:first-child { grid-column: auto; }
     }
   </style>
@@ -145,9 +156,21 @@
     <section class="wrap works" id="oripot" aria-labelledby="works-title">
       <h2 id="works-title">Products</h2>
       <ul class="product-list">
-        <li><h3>オリポット</h3><p>折り紙の折り目をモチーフにしたスリット鉢。</p></li>
-        <li><h3>ヒノキの展示棚</h3><p>ヒノキの板に3Dプリントの脚を組み合わせた二段棚。</p></li>
-        <li><h3>ローポリ盆栽</h3><p>盆栽の枝ぶりや葉を、幾何学的な形で表現した置物。</p></li>
+        <li>
+          <img class="product-photo" src="assets/oripot-lineup.jpg" width="1600" height="1200" alt="通常タイプと背の高いタイプの白いオリポットを、専用受け皿と並べた写真" loading="lazy" decoding="async">
+          <h3>オリポット</h3>
+          <p>折り紙の折り目をモチーフにしたスリット鉢。</p>
+        </li>
+        <li>
+          <img class="product-photo" src="assets/hinoki-display-shelf.jpg" width="900" height="600" alt="ヒノキの板と白い3Dプリントの脚で組み立てた二段棚" loading="lazy" decoding="async">
+          <h3>ヒノキの展示棚</h3>
+          <p>ヒノキの板に3Dプリントの脚を組み合わせた二段棚。</p>
+        </li>
+        <li>
+          <img class="product-photo bonsai-product-photo" src="assets/low-poly-bonsai.webp" width="388" height="388" alt="黄緑色の葉と黒い幹を幾何学的な面で表現したローポリ盆栽" loading="lazy" decoding="async">
+          <h3>ローポリ盆栽</h3>
+          <p>盆栽の枝ぶりや葉を、幾何学的な形で表現した置物。</p>
+        </li>
       </ul>
       <div class="link-list product-links">
         <a class="shop" href="https://minne.com/@plantaforma" target="_blank" rel="noopener noreferrer">オンラインショップ</a>
