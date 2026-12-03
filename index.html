@@ -92,6 +92,10 @@
       object-fit: cover;
       user-select: none;
     }
+    .photo-group .bonsai-photo {
+      width: clamp(7.875rem, 40.5vw, 14.0625rem);
+      aspect-ratio: 1;
+    }
     .product-list {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -132,8 +136,8 @@
         <div class="photo-track">
           <div class="photo-group">
             <img src="assets/oripot-combination.jpg" draggable="false" width="1440" height="1080" alt="黒、白、ベージュのオリポットと、白い鉢に植えた斑入りの植物">
-            <img src="assets/hinoki-display-shelf.jpg" draggable="false" width="900" height="600" alt="ヒノキの板と白い3Dプリントの脚を組み合わせた二段の展示棚" decoding="async">
-            <img src="assets/plantaforma-display.jpg" draggable="false" width="900" height="600" alt="展示棚に並べたローポリ盆栽と、色や高さの異なるオリポット" decoding="async">
+            <img class="bonsai-photo" src="assets/low-poly-bonsai.webp" draggable="false" width="388" height="388" alt="黄緑の葉と黒い幹を幾何学的な形で表現したローポリ盆栽" decoding="async">
+            <img src="assets/monstera-charm.webp" draggable="false" width="900" height="600" alt="白い傘の持ち手に付けた、斑入りモンステラの葉をかたどったチャーム" decoding="async">
           </div>
         </div>
       </div>
