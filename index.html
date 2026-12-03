@@ -71,39 +71,27 @@
       .hero-geometry path { animation: none; }
     }
     .showcase { padding-block: 1.5rem 2rem; }
-    .photo-window { overflow-x: auto; }
+    .photo-window {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-behavior: auto;
+      scrollbar-width: none;
+      cursor: grab;
+    }
+    .photo-window::-webkit-scrollbar { display: none; }
+    .photo-window:active { cursor: grabbing; }
     .photo-track, .photo-group { display: flex; width: max-content; }
     .photo-group { gap: .65rem; padding-inline-end: .65rem; }
     .photo-group[aria-hidden="true"] { display: none; }
+    .showcase[data-loop] .photo-group[aria-hidden="true"] { display: flex; }
     .photo-group img {
       display: block;
       width: clamp(14rem, 72vw, 25rem);
       height: auto;
       aspect-ratio: 16 / 9;
       object-fit: cover;
-      background: var(--tint);
-      border-radius: .2rem;
+      user-select: none;
     }
-    .showcase[data-animated] .photo-window { overflow: hidden; }
-    .showcase[data-animated] .photo-group[aria-hidden="true"] { display: flex; }
-    .showcase[data-animated] .photo-track { animation: photo-scroll 34s linear infinite; }
-    .showcase[data-paused] .photo-track { animation-play-state: paused; }
-    @keyframes photo-scroll {
-      to { transform: translateX(-50%); }
-    }
-    .photo-controls { display: flex; justify-content: flex-end; margin-top: .35rem; }
-    .photo-controls[hidden] { display: none; }
-    .photo-controls button {
-      min-height: 44px;
-      padding: .25rem .5rem;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: .8125rem;
-      cursor: pointer;
-    }
-    .photo-controls button:hover { text-decoration: underline; }
     .product-list {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -143,14 +131,11 @@
       <div class="photo-window" id="example-photos" tabindex="0" role="group" aria-label="作例の写真">
         <div class="photo-track">
           <div class="photo-group">
-            <img src="assets/oripot-combination.jpg" width="1440" height="1080" alt="黒、白、ベージュのオリポットと、白い鉢に植えた斑入りの植物">
-            <img src="assets/hinoki-display-shelf.jpg" width="900" height="600" alt="ヒノキの板と白い3Dプリントの脚を組み合わせた二段の展示棚" decoding="async">
-            <img src="assets/plantaforma-display.jpg" width="900" height="600" alt="展示棚に並べたローポリ盆栽と、色や高さの異なるオリポット" decoding="async">
+            <img src="assets/oripot-combination.jpg" draggable="false" width="1440" height="1080" alt="黒、白、ベージュのオリポットと、白い鉢に植えた斑入りの植物">
+            <img src="assets/hinoki-display-shelf.jpg" draggable="false" width="900" height="600" alt="ヒノキの板と白い3Dプリントの脚を組み合わせた二段の展示棚" decoding="async">
+            <img src="assets/plantaforma-display.jpg" draggable="false" width="900" height="600" alt="展示棚に並べたローポリ盆栽と、色や高さの異なるオリポット" decoding="async">
           </div>
         </div>
-      </div>
-      <div class="photo-controls" hidden>
-        <button type="button" data-play aria-controls="example-photos">写真の動きを止める</button>
       </div>
     </section>
     <section class="wrap works" id="oripot" aria-labelledby="works-title">
@@ -180,35 +165,117 @@
       const strip = document.querySelector('[data-photo-strip]');
       const viewport = strip.querySelector('.photo-window');
       const track = strip.querySelector('.photo-track');
-      const duplicate = track.firstElementChild.cloneNode(true);
-      const controls = strip.querySelector('.photo-controls');
-      const toggle = controls.querySelector('button');
+      const original = track.firstElementChild;
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      let paused = false;
+      const speed = 30;
+      const resumeDelay = 2200;
+      let resumeAt = 0;
+      let lastTime = null;
+      let lastWritten = viewport.scrollLeft;
+      let remainder = 0;
+      let frame = 0;
+      let visible = !('IntersectionObserver' in window);
+      let pointer = null;
 
-      duplicate.setAttribute('aria-hidden', 'true');
-      track.append(duplicate);
+      for (let index = 0; index < 2; index += 1) {
+        const copy = original.cloneNode(true);
+        copy.setAttribute('aria-hidden', 'true');
+        track.append(copy);
+      }
+
+      function delayAutoplay() {
+        resumeAt = performance.now() + resumeDelay;
+        remainder = 0;
+      }
+
+      function moveTo(position) {
+        viewport.scrollLeft = position;
+        lastWritten = viewport.scrollLeft;
+      }
+
+      function tick(time) {
+        const elapsed = lastTime === null ? 0 : Math.min(time - lastTime, 40);
+        lastTime = time;
+        frame = requestAnimationFrame(tick);
+
+        if (pointer || time < resumeAt || viewport.matches(':focus-visible')) return;
+
+        const cycle = original.offsetWidth;
+        if (!cycle) return;
+        const current = viewport.scrollLeft;
+        remainder += elapsed * speed / 1000;
+        const distance = Math.floor(remainder);
+        if (!distance) return;
+        remainder -= distance;
+
+        // Each copy starts at the same point in the sequence, including the gap.
+        const position = cycle + ((current + distance) % cycle + cycle) % cycle;
+        moveTo(position);
+      }
+
+      function syncAnimation() {
+        const shouldAnimate = visible && !document.hidden && !motion.matches;
+        if (shouldAnimate && !frame) {
+          lastTime = null;
+          frame = requestAnimationFrame(tick);
+        } else if (!shouldAnimate && frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      }
 
       function syncMotion() {
-        strip.toggleAttribute('data-animated', !motion.matches);
-        viewport.tabIndex = motion.matches ? 0 : -1;
-        controls.hidden = motion.matches;
-        if (!motion.matches) viewport.scrollLeft = 0;
+        strip.toggleAttribute('data-loop', !motion.matches);
+        const cycle = original.offsetWidth;
+        if (cycle) {
+          const position = viewport.scrollLeft % cycle;
+          moveTo(motion.matches ? position : cycle + position);
+        }
+        syncAnimation();
       }
 
-      function syncPlayback() {
-        strip.toggleAttribute('data-paused', paused || document.hidden);
-        toggle.textContent = paused ? '写真を流す' : '写真の動きを止める';
+      function endDrag(event) {
+        if (pointer?.id !== event.pointerId) return;
+        pointer = null;
+        delayAutoplay();
       }
 
-      toggle.addEventListener('click', () => {
-        paused = !paused;
-        syncPlayback();
+      viewport.addEventListener('scroll', () => {
+        if (viewport.scrollLeft !== lastWritten) delayAutoplay();
+      }, { passive: true });
+
+      viewport.addEventListener('wheel', event => {
+        if (event.deltaX || event.shiftKey) delayAutoplay();
+      }, { passive: true });
+
+      viewport.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        pointer = { id: event.pointerId, type: event.pointerType, x: event.clientX, scroll: viewport.scrollLeft };
+        delayAutoplay();
+        if (event.pointerType === 'mouse') viewport.setPointerCapture(event.pointerId);
       });
+
+      viewport.addEventListener('pointermove', event => {
+        if (pointer?.id === event.pointerId && pointer.type === 'mouse') {
+          viewport.scrollLeft = pointer.scroll + pointer.x - event.clientX;
+        }
+      });
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      viewport.addEventListener('lostpointercapture', endDrag);
+      viewport.addEventListener('blur', delayAutoplay);
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          syncAnimation();
+        }).observe(strip);
+      }
+
       motion.addEventListener('change', syncMotion);
-      document.addEventListener('visibilitychange', syncPlayback);
+      document.addEventListener('visibilitychange', syncAnimation);
       syncMotion();
-      syncPlayback();
     })();
   </script>
 </body>
