@@ -50,21 +50,33 @@
     @keyframes trace { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
     h1 { color: var(--ink); font-size: clamp(1.95rem, 5.2vw, 3.4rem); font-weight: 650; line-height: 1.45; letter-spacing: .02em; }
     .intro p { max-width: 34rem; margin-top: 1rem; }
-    .links { padding-block: 1.75rem 2.4rem; }
-    .links h2 { font-size: 1rem; margin-bottom: .85rem; }
-    .link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-    .link-list a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .95rem; border: 1px solid var(--line); border-radius: .2rem; font-size: .875rem; font-weight: 600; text-decoration: none; }
-    .link-list a:hover { background: var(--tint); border-color: var(--ink); }
-    .link-list .shop { background: var(--ink); border-color: var(--ink); color: white; }
-    .link-list .shop:hover { background: #104b32; }
+    .links { padding-block: clamp(1.75rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+    .links h2 { color: var(--ink); font-size: 1.35rem; margin-bottom: 1rem; }
+    .link-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 4vw, 2.5rem); }
+    .link-groups h3 { font-size: .875rem; color: var(--muted); margin-bottom: .5rem; }
+    .link-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+    .link-list a {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0 .75rem;
+      min-height: 52px;
+      padding: .75rem .5rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+    }
+    .link-list a:hover { background: var(--tint); }
+    .link-name { color: var(--ink); font-weight: 650; }
+    .link-description { color: var(--muted); font-size: .8125rem; }
+    .header-nav { display: flex; gap: clamp(.65rem, 3vw, 1.25rem); }
+    @media (max-width: 40rem) { .link-groups { grid-template-columns: 1fr; } }
     .works { border-top: 1px solid var(--line); padding-block: clamp(1.6rem, 4vw, 3rem) 2.5rem; }
     .works h2 { margin-bottom: 1.05rem; color: var(--ink); font-size: 1.35rem; }
     footer { border-top: 1px solid var(--line); padding-block: 1.15rem max(1.15rem, env(safe-area-inset-bottom)); color: var(--muted); font-size: .8125rem; }
     @media (max-width: 40rem) {
       .header-inner { min-height: 3.7rem; }
       .hero-geometry { right: -1.5rem; top: -1.5rem; }
-      .link-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .link-list li:first-child { grid-column: 1 / -1; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -120,12 +132,9 @@
     .product-detail { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; text-underline-offset: .2em; }
     @media (min-width: 56rem) { .product-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (min-width: 40.01rem) and (max-width: 55.99rem) { .product-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .product-links { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .links { border-top: 1px solid var(--line); }
     @media (max-width: 40rem) {
       .product-list { grid-template-columns: 1fr; gap: 1.4rem; }
       .product-list .product-photo { max-height: 14rem; }
-      .link-list li:first-child { grid-column: auto; }
     }
   </style>
 </head>
@@ -134,7 +143,10 @@
   <header>
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="PlantaForma トップへ"><svg class="symbol" viewBox="-8 -8 376 444" aria-hidden="true" focusable="false"><path style="--i:0" d="M 30 49 L 112 0"/><path style="--i:1" d="M 112 0 L 360 241"/><path style="--i:2" d="M 360 241 L 330 379"/><path style="--i:3" d="M 330 379 L 248 428"/><path style="--i:4" d="M 248 428 L 0 187"/><path style="--i:5" d="M 0 187 L 30 49"/><path style="--i:6" d="M 0 187 L 112 0"/><path style="--i:7" d="M 0 187 L 112 379"/><path style="--i:8" d="M 112 379 L 360 241"/><path style="--i:9" d="M 112 379 L 330 379"/><path style="--i:10" d="M 248 428 L 360 241"/><path style="--i:11" d="M 0 187 L 360 241"/><path style="--i:12" d="M 30 49 L 360 241"/><path style="--i:13" d="M 30 49 L 248 49"/><path style="--i:14" d="M 248 49 L 360 241"/></svg><svg class="wordmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 1208 239"><path d="M 162 8.99127 L 139 9.04873 L 138 9.10014 L 137.3251 10 L 137.27691 223 L 137.31872 224 L 138 225.04834 L 164 225.14753 L 165.09694 225 L 165.61218 224 L 165.64065 11 L 165.55877 10 L 165 9.08388 Z M 9 9.86887 L 9 223.699 L 10 225.02705 L 38.84825 225 L 39.21488 222 L 39.36147 125 L 41 124.59326 L 65 124.60351 L 76 123.32971 L 84 121.25391 L 89 119.40628 L 93 117.37042 L 98 113.83292 L 105.50634 106 L 109.25655 100 L 112.39369 93 L 114.48441 85 L 115.50473 78 L 115.85655 69 L 115.12648 55 L 114.39593 50 L 112.40853 42 L 110.32645 36 L 107.32676 30 L 104.54666 26 L 100 20.91804 L 96 17.61105 L 89 13.52548 L 83 11.63056 L 74 9.70894 L 65 9.04919 L 11 9.04919 L 10 9.09033 Z M 625 9.13537 L 624.34213 10 L 624.29865 11 L 624.33761 224 L 625 225.08135 L 654 225.09805 L 654.52765 224 L 654.5083 125 L 655 124.09269 L 657 123.91547 L 695 123.87987 L 695.64957 123 L 695.6738 122 L 695.62867 104 L 695 102.70247 L 657 102.53771 L 655 102.42426 L 654.63273 102 L 654.5172 32 L 655 30.86142 L 657 30.72107 L 707 30.74275 L 707.62921 30 L 707.6632 10 L 707 9.10439 L 706 9.04013 Z M 435 25.69655 L 434.00498 26 L 433.73647 27 L 433.69414 70 L 433 70.94435 L 418 71.27769 L 417.53265 73 L 417.53228 88 L 417.5802 89 L 418 89.51645 L 433 89.66046 L 433.51291 90 L 433.71484 91 L 433.8069 189 L 434.52143 199 L 435.90859 206 L 438.84674 213 L 441.62657 217 L 446 221.32414 L 452 224.42807 L 459 226.45099 L 466 227.26554 L 479 226.56069 L 486 225.51565 L 487.01734 225 L 487.08061 224 L 487.01717 205 L 486 204.53594 L 481 205.14477 L 475 205.23186 L 470 204.33473 L 467.32802 203 L 465 200.8246 L 463.53501 198 L 462.71485 194 L 462.48908 93 L 462.52458 91 L 463 89.72578 L 487 89.47786 L 487.36401 88 L 487.24629 72 L 487 71.4869 L 486 71.06682 L 463 70.90388 L 462.51191 70 L 462.51369 28 L 462.17557 26 L 460 25.62399 Z M 40 30.73119 L 39.15123 32 L 39.23786 102 L 40 103.0132 L 41 103.14588 L 57 102.83531 L 64 102.33492 L 69 101.49327 L 75 99.37557 L 78 97.37473 L 82.41408 93 L 85.45945 86 L 86.34439 82 L 87.31687 73 L 87.27566 61 L 86.2404 51 L 85.36813 46 L 83.40759 41 L 81.31807 38 L 77 34.59991 L 75 33.539 L 69 31.9114 L 57 30.7202 Z M 235 68.90014 L 226 69.83375 L 219 71.78864 L 214 73.95527 L 208 77.9636 L 202.43633 84 L 198.50778 91 L 195.92426 98 L 193.6801 109 L 193.42445 118 L 194 118.74822 L 195 118.82468 L 221 119.55333 L 221.45901 119 L 221.50427 109 L 221.89191 105 L 223.53325 99 L 225.78402 95 L 228 92.85371 L 230 91.50437 L 232 90.75028 L 237 90.13786 L 242 90.5212 L 246 91.83591 L 248 93.45795 L 250.27926 97 L 251.43502 100 L 252.41275 106 L 253.17791 115 L 253.24221 128 L 252 129.32093 L 241 133.65884 L 230 138.67857 L 217 145.70529 L 210 150.8093 L 206 154.61925 L 201.53441 160 L 196.7391 168 L 193.71374 177 L 192.63593 185 L 192.37552 194 L 192.63431 197 L 194.54499 205 L 198.7114 213 L 201.73731 217 L 205 220.22423 L 209 223.15836 L 211 224.2105 L 213 225.17723 L 217 226.37433 L 222 227.23682 L 225 227.26603 L 234 225.61218 L 239 223.43651 L 244.44451 219 L 249.4961 213 L 252.27868 208 L 254 203.7231 L 254.78571 205 L 257.70309 223 L 257.97214 224 L 258.89872 225 L 283 224.94625 L 284.13537 224 L 282.78688 211 L 281.66284 194 L 281.50418 110 L 280.50175 102 L 278.27987 93 L 275.11225 86 L 272.53596 82 L 268.94025 78 L 266 75.52329 L 263 73.76455 L 258 71.55008 L 252 69.86798 L 241 68.71736 Z M 371 68.96056 L 365 69.83503 L 355 73.60809 L 347.58295 78 L 338 85.29803 L 337.70197 85 L 337.57862 83 L 337.52783 72 L 337 71.09214 L 311 71.002 L 310 71.05112 L 309.27772 72 L 309.22951 222 L 309.25365 224 L 310 225.06525 L 336 225.1195 L 337 225.03749 L 337.56658 224 L 337.68601 101 L 342 97.47038 L 348 93.93672 L 353 91.72266 L 357 91.38425 L 362 91.75201 L 364 92.63155 L 365.74966 94 L 368 97.05159 L 369.15436 100 L 369.48068 102 L 369.83805 116 L 369.8603 224 L 371 225.14597 L 375 225.20316 L 398 225.05458 L 398.56469 224 L 398.56741 101 L 398.13442 94 L 397.39471 89 L 395.25201 82 L 393.27904 78 L 390 74.06806 L 387 71.5672 L 385 70.48237 L 382 69.51457 L 376 68.69345 Z M 548 68.93658 L 540 69.63231 L 532 71.6922 L 527 73.79516 L 524 75.61527 L 520.48536 78 L 518 80.48536 L 513.76279 86 L 512.66825 88 L 510.74971 92 L 508.62657 98 L 507.56931 102 L 506.63732 108 L 505.83944 118 L 507 118.72184 L 512 119.11839 L 530 119.57102 L 534 119.25968 L 534.31441 118 L 534.30586 110 L 534.69847 105 L 535.77247 100 L 537.49354 97 L 537.67423 96 L 541 92.66515 L 545 90.72771 L 550 90.08875 L 555 90.59857 L 558 91.50169 L 561.29535 94 L 563.06937 97 L 564.42809 101 L 565.5069 108 L 565.77678 128 L 565 129.23724 L 554 133.51178 L 545 137.60714 L 537 141.57187 L 528 146.75674 L 522 151.47175 L 515.81771 158 L 512.85504 162 L 510.52263 166 L 508.65549 170 L 506.65523 176 L 505.55615 183 L 505.28307 192 L 505.46713 197 L 506.82962 203 L 507.81843 206 L 511.44754 213 L 516 218.58049 L 519 221.14988 L 524 224.38937 L 530 226.42718 L 537 227.33178 L 542 226.65585 L 547 225.48616 L 552 223.18233 L 557.26006 219 L 560.59038 215 L 563.42622 211 L 567 203.56212 L 571 224.53869 L 572 225.11015 L 573 225.1751 L 596 225.10715 L 596.87045 224 L 596.84379 223 L 595.65445 214 L 594.61043 197 L 594.42064 114 L 593.37115 103 L 591.29191 94 L 589.36701 89 L 587.33674 85 L 585.33422 82 L 580.58844 77 L 577 74.49113 L 572 71.94834 L 564 69.72751 L 553 68.6631 Z M 764 68.95015 L 757 69.62634 L 752 70.73126 L 743 74.62024 L 738.45874 78 L 733.74094 83 L 730.73289 88 L 728.4949 93 L 725.71589 102 L 723.59051 117 L 723.72935 180 L 724.72392 189 L 726.51665 197 L 727.88882 201 L 729.42902 205 L 733.67704 213 L 737 216.66207 L 740 219.39689 L 743 221.39202 L 747 223.39488 L 752 225.3273 L 762 227.01701 L 772 227.22565 L 785 225.30579 L 794 221.32691 L 797 219.22408 L 803.03411 213 L 807.38027 205 L 809.30835 200 L 811.2952 193 L 812.33163 187 L 813.16899 178 L 813.25207 118 L 812.44735 110 L 811.29471 103 L 809.41874 96 L 805.46741 87 L 800.49037 80 L 794 74.70093 L 785 70.68012 L 780 69.6801 L 773 68.94214 L 769 68.66576 Z M 980 68.82922 L 976 69.62393 L 973 70.64971 L 966 73.87166 L 959 78.53192 L 952 84.80667 L 951.46977 83 L 951.41548 72 L 951 71.1304 L 927 71.04052 L 926 71.09123 L 925.14219 72 L 925.0532 224 L 926 225.09885 L 930 225.16625 L 950 225.14483 L 951 225.05673 L 951.46371 224 L 951.52058 100 L 952 98.87907 L 958 93.69191 L 964.09558 90 L 970 87.59657 L 976 87.14822 L 981 87.98833 L 982.88878 89 L 985.27154 91 L 987.39614 95 L 988.43242 100 L 988.68288 224 L 989 224.59332 L 990 225.08614 L 1014.24108 225 L 1014.91947 224 L 1014.98855 222 L 1014.91389 100 L 1015.47928 99 L 1020 94.59686 L 1026 90.64338 L 1033 87.71166 L 1039 87.14222 L 1044 87.79101 L 1047 89.4605 L 1049 91.43731 L 1051.11747 96 L 1052.00218 102 L 1052.2801 110 L 1052.22715 224 L 1053 225.02902 L 1054 225.13565 L 1078 224.99572 L 1078.38078 223 L 1078.38078 102 L 1077.35808 92 L 1076.40885 88 L 1073.42912 81 L 1070.64822 77 L 1067.63829 74 L 1062 70.45083 L 1056 68.52711 L 1045 68.53122 L 1036 70.64603 L 1029 73.6778 L 1023 77.78331 L 1018 81.88775 L 1013 87.26405 L 1011.71584 85 L 1011.26554 83 L 1008.47366 78 L 1004.86276 74 L 1000 70.76012 L 993 68.47476 L 986 68.27435 Z M 1146 68.89321 L 1138 69.64771 L 1130 71.70867 L 1125 73.85275 L 1122 75.56062 L 1118.55057 78 L 1114.64157 82 L 1111.81274 86 L 1108.67355 92 L 1106.61886 98 L 1105.52716 102 L 1104.63522 108 L 1103.86508 118 L 1105 118.73595 L 1114 119.21323 L 1130 119.59098 L 1132 119.21359 L 1132.73523 105 L 1133.77946 100 L 1135.77595 96 L 1138 93.43813 L 1142.06479 91 L 1146 90.2191 L 1153 90.53856 L 1156 91.47878 L 1159 93.71249 L 1161.06937 97 L 1162.41581 101 L 1163.52901 109 L 1163.81012 128 L 1163 129.29395 L 1147 135.76785 L 1131 143.69869 L 1122 149.84798 L 1113.73289 158 L 1113.31949 159 L 1110.80574 162 L 1107.52307 168 L 1104.70838 176 L 1103.59139 182 L 1103.32039 191 L 1103.60009 198 L 1104.7665 203 L 1106.73872 208 L 1108.82922 212 L 1114.46337 219 L 1117 221.36795 L 1122 224.48692 L 1128 226.42292 L 1134 227.30467 L 1141 226.49168 L 1145 225.46772 L 1151 222.48629 L 1155 219.186 L 1159.38646 214 L 1161.42227 211 L 1165 203.65825 L 1169 224.389 L 1170 225.03712 L 1171 225.08448 L 1194 225.03712 L 1194.8696 224 L 1194.82022 223 L 1193.60797 213 L 1192.609 197 L 1192.45497 114 L 1191.24629 102 L 1189.29508 94 L 1187.3199 89 L 1185 84.46904 L 1182.56557 81 L 1177 75.61954 L 1169 71.58129 L 1162 69.63476 L 1153 68.73687 Z M 895 69.81379 L 890 71.68681 L 888 72.78763 L 881 77.60667 L 876.66348 82 L 871 89.56328 L 869 91.49439 L 868.78896 72 L 868 71.1053 L 842 71.1304 L 841 71.18545 L 840.3009 72 L 840.19112 223 L 840.29102 224 L 841 225.09717 L 868 225.08289 L 868.78155 224 L 868.90497 113 L 869.81014 111 L 871.84207 108 L 875.57193 104 L 878 101.93442 L 884 98.67802 L 888 97.71788 L 894 97.60112 L 897 97.81429 L 901 98.69847 L 906 100.26191 L 907 100.40885 L 907.34896 100 L 907.45901 70 L 907 69.46143 L 902 69.074 Z M 766 89.91918 L 760 91.7202 L 757.52019 94 L 755.98821 96 L 754 100.08396 L 752.88706 105 L 751.90798 118 L 751.91624 181 L 753.46164 194 L 754.58358 197 L 756.7674 201 L 759 203.2404 L 763 205.23827 L 769 205.83944 L 773 205.55681 L 778 203.29684 L 781.34753 199 L 783.31182 194 L 784.19317 189 L 784.55404 181 L 784.60311 118 L 784.29929 109 L 783.40928 102 L 781.54569 97 L 780.22491 95 L 777 91.76138 L 774 90.61759 L 771 89.82229 Z M 252 146.68084 L 240 153.7674 L 236 156.65458 L 228.97911 163 L 225 168.14366 L 222.80898 172 L 221.63448 176 L 220.96098 182 L 221.64719 191 L 223.55491 196 L 225.54656 199 L 228 201.07677 L 231 202.3789 L 236 202.35622 L 241 201.16573 L 244 199.29047 L 249.88994 194 L 253 189.83779 L 253.30867 188 L 253.31841 149 L 253.15879 147 Z M 565 146.59847 L 553 153.69352 L 550 155.71276 L 545 159.95564 L 542 162.63771 L 537.72644 168 L 535.5479 172 L 534.80152 174 L 533.59127 181 L 533.81721 188 L 534.69133 192 L 535.65161 195 L 536.70516 197 L 541 201.32528 L 543 202.18873 L 544 202.44707 L 549 202.33041 L 553 201.4639 L 555 200.45837 L 559 197.47371 L 563 193.5801 L 565.54948 190 L 565.83373 186 L 565.83373 149 L 565.57361 147 Z M 1163 146.65806 L 1154 151.69032 L 1150.59775 154 L 1148 155.78035 L 1141 161.72975 L 1135.68818 168 L 1133.55022 172 L 1132 178.07144 L 1131.64065 181 L 1131.88988 188 L 1132.76936 192 L 1134.66521 197 L 1138 200.48742 L 1141 202.09202 L 1142 202.4531 L 1147 202.35622 L 1151 201.4197 L 1153 200.47824 L 1157.55817 197 L 1161.54832 193 L 1163.53884 190 L 1163.83503 188 L 1163.84171 149 L 1163.63439 147 Z" fill="currentColor" fill-rule="evenodd"/></svg></a>
-      <a class="header-link" href="#oripot">Products</a>
+      <nav class="header-nav" aria-label="ページ内メニュー">
+        <a class="header-link" href="#oripot">Products</a>
+        <a class="header-link" href="#links">Links</a>
+      </nav>
     </div>
   </header>
   <main id="main">
@@ -184,18 +196,25 @@
           <a class="product-detail" href="https://makerworld.com/ja/models/2478275-for-the-a1-mini-hex-system-modular-hex-desktop-she" target="_blank" rel="noopener noreferrer" aria-label="HEX-SYSTEMをMakerWorldで見る">MakerWorldで見る</a>
         </li>
       </ul>
-      <div class="link-list product-links">
-        <a class="shop" href="https://plantaforma.base.shop/" target="_blank" rel="noopener noreferrer">BASEの商品一覧</a>
-        <a href="https://makerworld.com/ja/@PlantaForma" target="_blank" rel="noopener noreferrer">MakerWorld</a>
-      </div>
     </section>
     <section class="wrap links" id="links" aria-labelledby="links-title">
-      <h2 id="links-title">SNS</h2>
-      <ul class="link-list">
-        <li><a href="https://www.instagram.com/_plantaforma/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-        <li><a href="https://x.com/Afk_Ty" target="_blank" rel="noopener noreferrer">X</a></li>
-        <li><a href="https://youtube.com/@snob_PF" target="_blank" rel="noopener noreferrer">YouTube</a></li>
-      </ul>
+      <h2 id="links-title">Links</h2>
+      <div class="link-groups">
+        <div>
+          <h3>ショップ・3Dデータ</h3>
+          <ul class="link-list">
+            <li><a href="https://plantaforma.base.shop/" target="_blank" rel="noopener noreferrer"><span class="link-name">BASE</span><span class="link-description">オンラインショップ</span></a></li>
+            <li><a href="https://makerworld.com/ja/@PlantaForma" target="_blank" rel="noopener noreferrer"><span class="link-name">MakerWorld</span><span class="link-description">公開モデル・印刷データ</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>なかのひと</h3>
+          <ul class="link-list">
+            <li><a href="https://x.com/Afk_Ty" target="_blank" rel="noopener noreferrer"><span class="link-name">X</span><span class="link-description">制作のこと・お知らせ</span></a></li>
+            <li><a href="https://www.instagram.com/_plantaforma/" target="_blank" rel="noopener noreferrer"><span class="link-name">Instagram</span><span class="link-description">作品写真・日々の記録</span></a></li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
   <footer><div class="wrap">© PlantaForma</div></footer>
