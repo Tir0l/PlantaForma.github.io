@@ -71,40 +71,39 @@
       .hero-geometry path { animation: none; }
     }
     .showcase { padding-block: 1.5rem 2rem; }
-    .slides { position: relative; margin: 0; }
-    .slide img {
-      width: 100%;
+    .photo-window { overflow-x: auto; }
+    .photo-track, .photo-group { display: flex; width: max-content; }
+    .photo-group { gap: .65rem; padding-inline-end: .65rem; }
+    .photo-group[aria-hidden="true"] { display: none; }
+    .photo-group img {
+      display: block;
+      width: clamp(14rem, 72vw, 25rem);
       height: auto;
-      max-height: 26rem;
-      aspect-ratio: 3 / 2;
+      aspect-ratio: 16 / 9;
       object-fit: cover;
-      object-position: center;
       background: var(--tint);
       border-radius: .2rem;
     }
-    .carousel-controls {
-      display: flex;
-      min-height: 44px;
-      justify-content: space-between;
-      align-items: center;
-      gap: .4rem;
-      margin-top: .5rem;
+    .showcase[data-animated] .photo-window { overflow: hidden; }
+    .showcase[data-animated] .photo-group[aria-hidden="true"] { display: flex; }
+    .showcase[data-animated] .photo-track { animation: photo-scroll 34s linear infinite; }
+    .showcase[data-paused] .photo-track { animation-play-state: paused; }
+    @keyframes photo-scroll {
+      to { transform: translateX(-50%); }
     }
-    .carousel-controls[hidden] { display: none; }
-    .carousel-controls button {
-      min-width: 44px;
+    .photo-controls { display: flex; justify-content: flex-end; margin-top: .35rem; }
+    .photo-controls[hidden] { display: none; }
+    .photo-controls button {
       min-height: 44px;
-      padding: .25rem .6rem;
-      border: 1px solid var(--line);
-      border-radius: .2rem;
-      background: var(--paper);
-      color: var(--ink);
+      padding: .25rem .5rem;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
       font: inherit;
-      font-size: .875rem;
+      font-size: .8125rem;
       cursor: pointer;
     }
-    .carousel-controls button:hover { background: var(--tint); }
-    .photo-position { color: var(--muted); font-size: .875rem; }
+    .photo-controls button:hover { text-decoration: underline; }
     .product-list {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -140,23 +139,18 @@
         <p>PlantaFormaは、植物を育てたり飾ったりする道具をつくるブランドです。鉢や支柱、棚など、植物を育てる中で欲しいと思ったものを設計し、実際に使いながら形にしています。</p>
       </div>
     </section>
-    <section class="wrap showcase" aria-label="PlantaFormaの作例" data-carousel>
-      <div class="slides" id="example-photos">
-        <figure class="slide">
-          <img src="assets/oripot-combination.jpg" width="1440" height="1080" alt="黒、白、ベージュのオリポットと、白い鉢に植えた斑入りの植物" fetchpriority="high">
-        </figure>
-        <figure class="slide" hidden>
-          <img src="assets/hinoki-display-shelf.jpg" width="900" height="600" alt="ヒノキの板と白い3Dプリントの脚を組み合わせた二段の展示棚" decoding="async">
-        </figure>
-        <figure class="slide" hidden>
-          <img src="assets/plantaforma-display.jpg" width="900" height="600" alt="展示棚に並べたローポリ盆栽と、色や高さの異なるオリポット" decoding="async">
-        </figure>
+    <section class="wrap showcase" aria-label="PlantaFormaの作例" data-photo-strip>
+      <div class="photo-window" id="example-photos" tabindex="0" role="group" aria-label="作例の写真">
+        <div class="photo-track">
+          <div class="photo-group">
+            <img src="assets/oripot-combination.jpg" width="1440" height="1080" alt="黒、白、ベージュのオリポットと、白い鉢に植えた斑入りの植物">
+            <img src="assets/hinoki-display-shelf.jpg" width="900" height="600" alt="ヒノキの板と白い3Dプリントの脚を組み合わせた二段の展示棚" decoding="async">
+            <img src="assets/plantaforma-display.jpg" width="900" height="600" alt="展示棚に並べたローポリ盆栽と、色や高さの異なるオリポット" decoding="async">
+          </div>
+        </div>
       </div>
-      <div class="carousel-controls" hidden>
-        <button type="button" data-prev aria-controls="example-photos">前へ</button>
-        <span class="photo-position" aria-live="off" data-position>1 / 3</span>
-        <button type="button" data-next aria-controls="example-photos">次へ</button>
-        <button type="button" data-play aria-controls="example-photos">一時停止</button>
+      <div class="photo-controls" hidden>
+        <button type="button" data-play aria-controls="example-photos">写真の動きを止める</button>
       </div>
     </section>
     <section class="wrap works" id="oripot" aria-labelledby="works-title">
@@ -183,48 +177,37 @@
   <footer><div class="wrap">© PlantaForma</div></footer>
   <script>
     (() => {
-      const carousel = document.querySelector('[data-carousel]');
-      const slides = [...carousel.querySelectorAll('.slide')];
-      const controls = carousel.querySelector('.carousel-controls');
-      const position = carousel.querySelector('[data-position]');
-      const toggle = carousel.querySelector('[data-play]');
+      const strip = document.querySelector('[data-photo-strip]');
+      const viewport = strip.querySelector('.photo-window');
+      const track = strip.querySelector('.photo-track');
+      const duplicate = track.firstElementChild.cloneNode(true);
+      const controls = strip.querySelector('.photo-controls');
+      const toggle = controls.querySelector('button');
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      let current = 0;
-      let playing = !motion.matches;
-      let timer;
+      let paused = false;
 
-      function show(index) {
-        slides[current].hidden = true;
-        current = (index + slides.length) % slides.length;
-        slides[current].hidden = false;
-        position.textContent = (current + 1) + ' / ' + slides.length;
+      duplicate.setAttribute('aria-hidden', 'true');
+      track.append(duplicate);
+
+      function syncMotion() {
+        strip.toggleAttribute('data-animated', !motion.matches);
+        viewport.tabIndex = motion.matches ? 0 : -1;
+        controls.hidden = motion.matches;
+        if (!motion.matches) viewport.scrollLeft = 0;
       }
 
       function syncPlayback() {
-        clearInterval(timer);
-        toggle.textContent = playing ? '一時停止' : '再生';
-        position.setAttribute('aria-live', playing ? 'off' : 'polite');
-        if (playing && !document.hidden) {
-          timer = setInterval(() => show(current + 1), 5000);
-        }
+        strip.toggleAttribute('data-paused', paused || document.hidden);
+        toggle.textContent = paused ? '写真を流す' : '写真の動きを止める';
       }
 
-      function setPlaying(value) {
-        playing = value;
+      toggle.addEventListener('click', () => {
+        paused = !paused;
         syncPlayback();
-      }
-
-      function browse(step) {
-        setPlaying(false);
-        show(current + step);
-      }
-
-      carousel.querySelector('[data-prev]').addEventListener('click', () => browse(-1));
-      carousel.querySelector('[data-next]').addEventListener('click', () => browse(1));
-      toggle.addEventListener('click', () => setPlaying(!playing));
-      motion.addEventListener('change', event => setPlaying(!event.matches));
+      });
+      motion.addEventListener('change', syncMotion);
       document.addEventListener('visibilitychange', syncPlayback);
-      controls.hidden = false;
+      syncMotion();
       syncPlayback();
     })();
   </script>
